@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI App Compiler Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Outfit (UI) and Fira Code (Monospace) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b0f19;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.12) 0px, transparent 50%);
+            color: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-card-interactive {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-interactive:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .code-container {
+            font-family: 'Fira Code', monospace;
+            background-color: #080b12;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(17, 24, 39, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-button {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            transition: all 0.3s ease;
+        }
+        .gradient-button:hover:not(:disabled) {
+            filter: brightness(1.1);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+            transform: scale(1.02);
+        }
+        .gradient-button:disabled {
+            background: #374151;
+            cursor: not-allowed;
+        }
+
+        .pulse-active {
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+            }
+        }
+
+        .stepper-line {
+            background: rgba(255, 255, 255, 0.08);
+            width: 2px;
+            position: absolute;
+            top: 24px;
+            bottom: -8px;
+            left: 15px;
+        }
+
+        .tab-btn {
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            border-color: #6366f1;
+            color: #818cf8;
+            background: rgba(99, 102, 241, 0.05);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row items-center justify-between gap-6 glass-card p-6 rounded-2xl">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl gradient-button flex items-center justify-between justify-center text-white font-bold text-2xl shadow-lg">
+                <span class="w-full text-center">⚡</span>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">AI App Compiler</h1>
+                <p class="text-sm text-gray-400">Natural Language &rarr; Structured IR &rarr; Executable SQLite & FastAPI</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <span id="runtime-status-badge" class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-gray-800 text-gray-400 border border-gray-700 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-gray-500"></span>
+                Runtime Idle
+            </span>
+            <button onclick="resetDatabase()" class="px-4 py-2 text-sm bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 rounded-lg transition">
+                Reset DB
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left Panel: Prompt & Pipeline Status -->
+        <section class="lg:col-span-5 flex flex-col gap-8">
+            <!-- Prompt Input -->
+            <div class="glass-card p-6 rounded-2xl flex flex-col gap-4">
+                <h2 class="text-lg font-semibold text-gray-200">1. Describe Your Application</h2>
+                <textarea id="prompt-input" rows="4" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-gray-500" placeholder="e.g. Build a CRM with login, contacts, dashboard, role-based access, and payments."></textarea>
+                
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="fillPreset('crm')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-xs rounded-lg text-gray-300 border border-gray-700">Preset: CRM</button>
+                    <button onclick="fillPreset('school')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-xs rounded-lg text-gray-300 border border-gray-700">Preset: School</button>
+                    <button onclick="fillPreset('ecom')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-xs rounded-lg text-gray-300 border border-gray-700">Preset: E-Commerce</button>
+                    <button onclick="fillPreset('task')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-xs rounded-lg text-gray-300 border border-gray-700">Preset: Task Board</button>
+                </div>
+
+                <!-- API Key Configuration -->
+                <details class="group mt-2 border border-gray-800 rounded-xl overflow-hidden bg-black/20">
+                    <summary class="flex justify-between items-center p-3 text-xs text-gray-400 font-semibold cursor-pointer select-none hover:text-white transition">
+                        <span>⚙️ Settings (Groq API Connection)</span>
+                        <span class="text-gray-500 group-open:rotate-180 transition-transform">&darr;</span>
+                    </summary>
+                    <div class="p-4 flex flex-col gap-4 border-t border-gray-900">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Groq API Key (Optional)</label>
+                            <input id="api-key-input" type="password" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-xs text-white focus:ring-1 focus:ring-indigo-500" placeholder="gsk_...">
+                            <p class="text-[10px] text-gray-500 mt-1">If blank, the system compiles using offline structured templates.</p>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Offline Fallback Template</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="fallback-toggle" type="checkbox" checked class="sr-only peer">
+                                <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </details>
+
+                <button id="compile-btn" onclick="triggerCompilation()" class="w-full py-3.5 rounded-xl font-semibold text-white gradient-button flex items-center justify-center gap-2">
+                    <span id="btn-text">Compile & Run Application</span>
+                    <span id="btn-spinner" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                </button>
+            </div>
+
+            <!-- Pipeline Progress / Logs -->
+            <div class="glass-card p-6 rounded-2xl flex flex-col gap-6">
+                <h2 class="text-lg font-semibold text-gray-200">2. Compilation Pipeline Steps</h2>
+                
+                <div class="flex flex-col gap-6 relative">
+                    <!-- Step 1 -->
+                    <div class="flex gap-4 relative">
+                        <div class="stepper-line" id="line-1"></div>
+                        <div id="step-dot-1" class="w-8 h-8 rounded-full border-2 border-gray-700 bg-gray-900 flex items-center justify-center text-xs font-semibold z-10 text-gray-500">1</div>
+                        <div class="flex-1">
+                            <h3 id="step-title-1" class="text-sm font-semibold text-gray-400">Intent Extraction</h3>
+                            <p id="step-desc-1" class="text-xs text-gray-500 mt-0.5">Parse language, normalize features & roles.</p>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="flex gap-4 relative">
+                        <div class="stepper-line" id="line-2"></div>
+                        <div id="step-dot-2" class="w-8 h-8 rounded-full border-2 border-gray-700 bg-gray-900 flex items-center justify-center text-xs font-semibold z-10 text-gray-500">2</div>
+                        <div class="flex-1">
+                            <h3 id="step-title-2" class="text-sm font-semibold text-gray-400">System Architecture</h3>
+                            <p id="step-desc-2" class="text-xs text-gray-500 mt-0.5">Design entities, pages & permission grants.</p>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="flex gap-4 relative">
+                        <div class="stepper-line" id="line-3"></div>
+                        <div id="step-dot-3" class="w-8 h-8 rounded-full border-2 border-gray-700 bg-gray-900 flex items-center justify-center text-xs font-semibold z-10 text-gray-500">3</div>
+                        <div class="flex-1">
+                            <h3 id="step-title-3" class="text-sm font-semibold text-gray-400">Schema Generation</h3>
+                            <p id="step-desc-3" class="text-xs text-gray-500 mt-0.5">Generate DB, API, UI, Auth & Validation rules.</p>
+                        </div>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="flex gap-4 relative">
+                        <div class="stepper-line" id="line-4"></div>
+                        <div id="step-dot-4" class="w-8 h-8 rounded-full border-2 border-gray-700 bg-gray-900 flex items-center justify-center text-xs font-semibold z-10 text-gray-500">4</div>
+                        <div class="flex-1">
+                            <h3 id="step-title-4" class="text-sm font-semibold text-gray-400">Cross-Layer Validation</h3>
+                            <p id="step-desc-4" class="text-xs text-gray-500 mt-0.5">Execute checks for referencing consistency.</p>
+                        </div>
+                    </div>
+                    <!-- Step 5 -->
+                    <div class="flex gap-4 relative">
+                        <div class="stepper-line" id="line-5"></div>
+                        <div id="step-dot-5" class="w-8 h-8 rounded-full border-2 border-gray-700 bg-gray-900 flex items-center justify-center text-xs font-semibold z-10 text-gray-500">5</div>
+                        <div class="flex-1">
+                            <h3 id="step-title-5" class="text-sm font-semibold text-gray-400">Auto-Repair & Patching</h3>
+                            <p id="step-desc-5" class="text-xs text-gray-500 mt-0.5">Resolve inconsistencies without rebuilding.</p>
+                        </div>
+                    </div>
+                    <!-- Step 6 -->
+                    <div class="flex gap-4">
+                        <div id="step-dot-6" class="w-8 h-8 rounded-full border-2 border-gray-700 bg-gray-900 flex items-center justify-center text-xs font-semibold z-10 text-gray-500">6</div>
+                        <div class="flex-1">
+                            <h3 id="step-title-6" class="text-sm font-semibold text-gray-400">Runtime Orchestration</h3>
+                            <p id="step-desc-6" class="text-xs text-gray-500 mt-0.5">Build SQLite structures & bind routes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Output Explorer & Sandbox -->
+        <section class="lg:col-span-7 flex flex-col glass-card rounded-2xl overflow-hidden min-h-[600px]">
+            <!-- Tabs Header -->
+            <div class="flex border-b border-gray-800 bg-black/40 overflow-x-auto">
+                <button onclick="switchTab('db')" class="tab-btn active px-5 py-4 text-sm font-medium text-gray-400 whitespace-nowrap">DB Schema</button>
+                <button onclick="switchTab('api')" class="tab-btn px-5 py-4 text-sm font-medium text-gray-400 whitespace-nowrap">API Schema</button>
+                <button onclick="switchTab('ui')" class="tab-btn px-5 py-4 text-sm font-medium text-gray-400 whitespace-nowrap">UI Schema</button>
+                <button onclick="switchTab('auth')" class="tab-btn px-5 py-4 text-sm font-medium text-gray-400 whitespace-nowrap">Auth & Validations</button>
+                <button onclick="switchTab('sandbox')" class="tab-btn px-5 py-4 text-sm font-medium text-gray-400 whitespace-nowrap text-indigo-400 font-bold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    Live Sandbox
+                </button>
+                <button onclick="switchTab('repair')" class="tab-btn px-5 py-4 text-sm font-medium text-gray-400 whitespace-nowrap">Repair History</button>
+            </div>
+
+            <!-- Tabs Content -->
+            <div class="p-6 flex-1 flex flex-col h-[calc(100%-60px)]">
+                <!-- DB Schema Tab -->
+                <div id="tab-content-db" class="tab-pane flex-1 flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs text-gray-400">Database table configurations</span>
+                        <button onclick="copyToClipboard('db-code')" class="text-xs text-indigo-400 hover:text-indigo-300">Copy JSON</button>
+                    </div>
+                    <pre id="db-code" class="code-container flex-1 p-4 rounded-xl text-xs text-gray-300 overflow-y-auto max-h-[500px]">{}</pre>
+                </div>
+
+                <!-- API Schema Tab -->
+                <div id="tab-content-api" class="tab-pane hidden flex-1 flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs text-gray-400">Registered FastAPI Endpoints</span>
+                        <button onclick="copyToClipboard('api-code')" class="text-xs text-indigo-400 hover:text-indigo-300">Copy JSON</button>
+                    </div>
+                    <pre id="api-code" class="code-container flex-1 p-4 rounded-xl text-xs text-gray-300 overflow-y-auto max-h-[500px]">{}</pre>
+                </div>
+
+                <!-- UI Schema Tab -->
+                <div id="tab-content-ui" class="tab-pane hidden flex-1 flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs text-gray-400">Generated views layout</span>
+                        <button onclick="copyToClipboard('ui-code')" class="text-xs text-indigo-400 hover:text-indigo-300">Copy JSON</button>
+                    </div>
+                    <pre id="ui-code" class="code-container flex-1 p-4 rounded-xl text-xs text-gray-300 overflow-y-auto max-h-[500px]">{}</pre>
+                </div>
+
+                <!-- Auth & Validations Tab -->
+                <div id="tab-content-auth" class="tab-pane hidden flex-1 flex flex-col">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                        <div class="flex flex-col">
+                            <span class="text-xs text-gray-400 mb-2">Access Control Rules</span>
+                            <pre id="auth-code" class="code-container flex-1 p-4 rounded-xl text-xs text-gray-300 overflow-y-auto max-h-[450px]">{}</pre>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xs text-gray-400 mb-2">Business validations</span>
+                            <pre id="business-code" class="code-container flex-1 p-4 rounded-xl text-xs text-gray-300 overflow-y-auto max-h-[450px]">{}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Sandbox Tab -->
+                <div id="tab-content-sandbox" class="tab-pane hidden flex-1 flex flex-col gap-4">
+                    <div class="flex flex-col md:flex-row gap-4 justify-between bg-gray-900/50 p-4 rounded-xl border border-gray-800">
+                        <div class="flex-1">
+                            <label class="block text-xs text-gray-400 mb-1">1. Select Endpoint</label>
+                            <select id="sandbox-endpoint" onchange="setupSandboxForm()" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white focus:outline-none">
+                                <option value="">-- No App Compiled --</option>
+                            </select>
+                        </div>
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-xs text-gray-400 mb-1">2. Run as Role (X-User-Role)</label>
+                            <select id="sandbox-role" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white focus:outline-none">
+                                <option value="guest">Guest</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                        <!-- Request Details -->
+                        <div class="flex flex-col gap-3">
+                            <span class="text-xs text-gray-400">3. Parameters & Request Body</span>
+                            <div id="sandbox-inputs" class="flex-1 bg-gray-900/30 border border-gray-800 rounded-xl p-4 flex flex-col gap-3 overflow-y-auto max-h-[350px]">
+                                <p class="text-xs text-gray-500 text-center py-10">Select an endpoint to configure inputs</p>
+                            </div>
+                            <button id="sandbox-run-btn" onclick="executeSandboxRequest()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition" disabled>
+                                Execute Request
+                            </button>
+                        </div>
+
+                        <!-- Response Console -->
+                        <div class="flex flex-col">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400">4. Response Console</span>
+                                <span id="sandbox-status-badge" class="px-2 py-0.5 rounded text-[10px] bg-gray-800 text-gray-400">Status: -</span>
+                            </div>
+                            <pre id="sandbox-response" class="code-container flex-1 p-4 rounded-xl text-xs text-gray-300 overflow-y-auto max-h-[380px]">{}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Repair History Tab -->
+                <div id="tab-content-repair" class="tab-pane hidden flex-1 flex flex-col">
+                    <span class="text-xs text-gray-400 mb-3">Logs from the validator consistency runs and LLM corrections</span>
+                    <div id="repair-logs-list" class="flex-1 overflow-y-auto flex flex-col gap-4 max-h-[500px]">
+                        <p class="text-xs text-gray-500 text-center py-10">No compilation repairs run yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Preset Prompts mapping
+        const PRESETS = {
+            crm: "Build a CRM with login, contacts, dashboard, role-based access, and payments.",
+            school: "Build a School Management application with student enrolment, academic grade books, teacher roles, and attendance logs.",
+            ecom: "Build an E-Commerce portal with product listings, user checkout carts, inventory status, and order billing logs.",
+            task: "Build a Kanban Task Board with project listings, task states (todo, in_progress, done), and user assignments."
+        };
+
+        let activeCompiledRoutes = [];
+
+        function fillPreset(key) {
+            document.getElementById("prompt-input").value = PRESETS[key];
+        }
+
+        // Tab Swapping
+        function switchTab(tab) {
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".tab-pane").forEach(pane => pane.classList.add("hidden"));
+
+            event.target.classList.add("active");
+            document.getElementById(`tab-content-${tab}`).classList.remove("hidden");
+        }
+
+        // Stepper Visual Sync
+        function updateStepperState(step, status, details = "") {
+            // status: 'pending', 'active', 'success', 'warning', 'error'
+            const dot = document.getElementById(`step-dot-${step}`);
+            const title = document.getElementById(`step-title-${step}`);
+            const desc = document.getElementById(`step-desc-${step}`);
+            const line = document.getElementById(`line-${step}`);
+
+            dot.className = "w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-semibold z-10 transition-all ";
+            title.className = "text-sm font-semibold transition-all ";
+
+            if (status === 'active') {
+                dot.classList.add("border-indigo-500", "bg-indigo-900/50", "text-indigo-300", "pulse-active");
+                title.classList.add("text-indigo-300");
+                if (line) line.classList.add("bg-indigo-500/50");
+            } else if (status === 'success') {
+                dot.classList.add("border-emerald-500", "bg-emerald-950", "text-emerald-400");
+                dot.innerHTML = "✓";
+                title.classList.add("text-emerald-400");
+                if (line) line.classList.add("bg-emerald-500");
+            } else if (status === 'warning') {
+                dot.classList.add("border-amber-500", "bg-amber-950", "text-amber-400");
+                dot.innerHTML = "⚠";
+                title.classList.add("text-amber-400");
+                if (line) line.classList.add("bg-amber-500");
+            } else if (status === 'error') {
+                dot.classList.add("border-rose-500", "bg-rose-950", "text-rose-400");
+                dot.innerHTML = "✗";
+                title.classList.add("text-rose-400");
+                if (line) line.classList.add("bg-rose-500");
+            } else {
+                // Pending
+                dot.classList.add("border-gray-700", "bg-gray-900", "text-gray-500");
+                dot.innerHTML = step;
+                title.classList.add("text-gray-400");
+                if (line) line.classList.remove("bg-indigo-500/50", "bg-emerald-500", "bg-amber-500");
+            }
+
+            if (details) {
+                desc.innerText = details;
+            }
+        }
+
+        function resetStepper() {
+            for (let i = 1; i <= 6; i++) {
+                updateStepperState(i, 'pending');
+            }
+            document.getElementById("step-desc-1").innerText = "Parse language, normalize features & roles.";
+            document.getElementById("step-desc-2").innerText = "Design entities, pages & permission grants.";
+            document.getElementById("step-desc-3").innerText = "Generate DB, API, UI, Auth & Validation rules.";
+            document.getElementById("step-desc-4").innerText = "Execute checks for referencing consistency.";
+            document.getElementById("step-desc-5").innerText = "Resolve inconsistencies without rebuilding.";
+            document.getElementById("step-desc-6").innerText = "Build SQLite structures & bind routes.";
+        }
+
+        // Trigger AI Compilation
+        async function triggerCompilation() {
+            const prompt = document.getElementById("prompt-input").value;
+            const api_key = document.getElementById("api-key-input").value;
+            const use_fallback = document.getElementById("fallback-toggle").checked;
+
+            if (!prompt.trim()) {
+                alert("Please enter an application description.");
+                return;
+            }
+
+            // UI Loading state
+            const compileBtn = document.getElementById("compile-btn");
+            const btnSpinner = document.getElementById("btn-spinner");
+            const btnText = document.getElementById("btn-text");
+
+            compileBtn.disabled = true;
+            btnSpinner.classList.remove("hidden");
+            btnText.innerText = "Compiling Application...";
+            resetStepper();
+
+            try {
+                // Animate stepper stages (simulation of pipeline progression)
+                updateStepperState(1, 'active', 'Extracting application intent...');
+                
+                const response = await fetch("/api/compile", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt, api_key, use_fallback })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || "Compilation failed on validation errors.");
+                }
+
+                const state = data.state;
+
+                // Sync UI with completed compilation steps
+                updateStepperState(1, 'success', `Type: ${state.intent.app_type}. Features: ${state.intent.features.join(", ")}`);
+                
+                updateStepperState(2, 'active', 'Arranging architecture parameters...');
+                setTimeout(() => {
+                    updateStepperState(2, 'success', `Designed ${state.architecture.entities.length} tables, ${state.architecture.pages.length} pages.`);
+                    updateStepperState(3, 'active', 'Writing schemas configurations...');
+                }, 600);
+
+                setTimeout(() => {
+                    updateStepperState(3, 'success', 'DB, API, UI, Auth & Business rules defined.');
+                    updateStepperState(4, 'active', 'Running static validator checks...');
+                }, 1200);
+
+                setTimeout(() => {
+                    const isValid = state.validation_result.valid;
+                    const repairLogs = state.repair_logs;
+
+                    if (isValid) {
+                        updateStepperState(4, 'success', 'Passed all static referencing checks.');
+                        updateStepperState(5, 'success', 'No repair actions required.');
+                    } else {
+                        updateStepperState(4, 'warning', 'Consistency checks failed.');
+                        updateStepperState(5, 'active', 'Applying patches to schemas...');
+                    }
+
+                    // Render schemas
+                    document.getElementById("db-code").innerText = JSON.stringify(state.schemas.db, null, 2);
+                    document.getElementById("api-code").innerText = JSON.stringify(state.schemas.api, null, 2);
+                    document.getElementById("ui-code").innerText = JSON.stringify(state.schemas.ui, null, 2);
+                    document.getElementById("auth-code").innerText = JSON.stringify(state.schemas.auth, null, 2);
+                    document.getElementById("business-code").innerText = JSON.stringify(state.schemas.business, null, 2);
+
+                    // Populate Sandbox endpoints
+                    populateSandbox(state.schemas.api, state.architecture.permissions);
+
+                    // Render Repair Logs
+                    renderRepairLogs(repair_logs = repairLogs);
+                }, 1800);
+
+                setTimeout(() => {
+                    updateStepperState(5, state.validation_result.valid ? 'success' : 'warning', state.validation_result.valid ? 'No repairs needed.' : 'Repaired inconsistencies.');
+                    updateStepperState(6, 'active', 'Creating SQLite structures & binding router...');
+                }, 2400);
+
+                setTimeout(() => {
+                    updateStepperState(6, 'success', 'Database online. API endpoints registered.');
+                    
+                    // Update header status badge
+                    const badge = document.getElementById("runtime-status-badge");
+                    badge.className = "px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center gap-2 pulse-active";
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Runtime Live (${state.intent.app_type})`;
+
+                    // Clear loading
+                    compileBtn.disabled = false;
+                    btnSpinner.classList.add("hidden");
+                    btnText.innerText = "Compile & Run Application";
+                }, 3000);
+
+            } catch (err) {
+                console.error(err);
+                updateStepperState(1, 'error', 'Pipeline processing interrupted.');
+                // Update header status badge
+                const badge = document.getElementById("runtime-status-badge");
+                badge.className = "px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-950 text-rose-400 border border-rose-800 flex items-center gap-2";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Compilation Failed`;
+
+                compileBtn.disabled = false;
+                btnSpinner.classList.add("hidden");
+                btnText.innerText = "Compile & Run Application";
+                
+                document.getElementById("db-code").innerText = "{}";
+                document.getElementById("api-code").innerText = "{}";
+                document.getElementById("ui-code").innerText = "{}";
+                document.getElementById("auth-code").innerText = "{}";
+                document.getElementById("business-code").innerText = "{}";
+                alert("Error during compilation: " + err.message);
+            }
+        }
+
+        // Reset Database runtime
+        async function resetDatabase() {
+            try {
+                const response = await fetch("/api/reset-db", { method: "POST" });
+                const data = await response.json();
+                if (response.ok) {
+                    alert(data.message);
+                } else {
+                    alert("Error: " + data.detail);
+                }
+            } catch (err) {
+                alert("Reset request failed: " + err.message);
+            }
+        }
+
+        // Render Repair Logs Tab content
+        function renderRepairLogs(repair_logs) {
+            const container = document.getElementById("repair-logs-list");
+            if (!repair_logs || repair_logs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-10">No compilation repairs run yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            repair_logs.forEach((log, index) => {
+                const logCard = document.createElement("div");
+                logCard.className = "p-4 bg-gray-900/70 border border-gray-800 rounded-xl flex flex-col gap-2";
+                
+                let errsMarkup = "";
+                if (log.errors && log.errors.length > 0) {
+                    errsMarkup = `<div class="mt-2 text-[11px] text-rose-300 font-mono bg-rose-950/20 border border-rose-950 p-3 rounded-lg flex flex-col gap-1.5">`;
+                    log.errors.forEach(err => {
+                        errsMarkup += `<div>[${err.type}] at ${err.location}: ${err.message}</div>`;
+                    });
+                    errsMarkup += `</div>`;
+                }
+
+                logCard.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold text-indigo-300">Phase Log #${index + 1}</span>
+                        <span class="text-[10px] text-gray-500">${log.valid_after_repair !== undefined ? (log.valid_after_repair ? '✓ Patched' : '✗ Unresolved') : 'Checking...'}</span>
+                    </div>
+                    <p class="text-xs text-gray-300">${log.message}</p>
+                    ${errsMarkup}
+                `;
+                container.appendChild(logCard);
+            });
+        }
+
+        // Populate Live API Sandbox values
+        function populateSandbox(apiSchema, permissions) {
+            const selectEndpoint = document.getElementById("sandbox-endpoint");
+            const selectRole = document.getElementById("sandbox-role");
+
+            selectEndpoint.innerHTML = "";
+            activeCompiledRoutes = apiSchema.routes;
+
+            if (activeCompiledRoutes.length === 0) {
+                selectEndpoint.innerHTML = `<option value="">-- No Routes Registered --</option>`;
+                return;
+            }
+
+            // Fill Endpoints
+            activeCompiledRoutes.forEach((route, idx) => {
+                const opt = document.createElement("option");
+                opt.value = idx;
+                opt.innerText = `${route.method.toUpperCase()} ${route.path} (${route.summary})`;
+                selectEndpoint.appendChild(opt);
+            });
+
+            // Fill Roles
+            selectRole.innerHTML = "";
+            Object.keys(permissions).forEach(role => {
+                const opt = document.createElement("option");
+                opt.value = role;
+                opt.innerText = role.toUpperCase();
+                selectRole.appendChild(opt);
+            });
+            // Add a default guest role
+            const guestOpt = document.createElement("option");
+            guestOpt.value = "guest";
+            guestOpt.innerText = "GUEST";
+            selectRole.appendChild(guestOpt);
+
+            document.getElementById("sandbox-run-btn").disabled = false;
+            setupSandboxForm();
+        }
+
+        // Setup dynamic inputs based on selected API endpoint in Sandbox
+        function setupSandboxForm() {
+            const selectEndpoint = document.getElementById("sandbox-endpoint");
+            const container = document.getElementById("sandbox-inputs");
+            
+            const routeIdx = selectEndpoint.value;
+            if (routeIdx === "") {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-10">Select an endpoint to configure inputs</p>`;
+                return;
+            }
+
+            const route = activeCompiledRoutes[routeIdx];
+            container.innerHTML = "";
+
+            // 1. Path Params (e.g. {id})
+            const pathParams = route.path.match(/\{[a-zA-Z_]+\}/g);
+            if (pathParams) {
+                pathParams.forEach(param => {
+                    const cleanName = param.replace(/[\{\}]/g, "");
+                    const row = document.createElement("div");
+                    row.className = "flex flex-col gap-1";
+                    row.innerHTML = `
+                        <label class="text-[11px] font-semibold text-gray-400">Path Parameter: ${cleanName} (Required)</label>
+                        <input type="text" data-type="path" data-name="${cleanName}" class="sandbox-input w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white" value="1">
+                    `;
+                    container.appendChild(row);
+                });
+            }
+
+            // 2. Request Body
+            if (route.request_body) {
+                const title = document.createElement("label");
+                title.className = "text-[11px] font-semibold text-gray-400 mt-2";
+                title.innerText = "JSON Request Body JSON Schema fields:";
+                container.appendChild(title);
+
+                const bodyForm = document.createElement("div");
+                bodyForm.className = "grid grid-cols-2 gap-2";
+                
+                Object.entries(route.request_body).forEach(([field, type]) => {
+                    const isNum = type.toLowerCase() === "int" || type.toLowerCase() === "float";
+                    const isBool = type.toLowerCase() === "bool";
+                    
+                    const fieldDiv = document.createElement("div");
+                    fieldDiv.className = "flex flex-col gap-1";
+                    
+                    let inputMarkup = "";
+                    if (isBool) {
+                        inputMarkup = `
+                            <select data-type="body" data-name="${field}" class="sandbox-input w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white">
+                                <option value="true">True</option>
+                                <option value="false">False</option>
+                            </select>
+                        `;
+                    } else {
+                        inputMarkup = `
+                            <input type="${isNum ? 'number' : 'text'}" data-type="body" data-name="${field}" class="sandbox-input w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white" placeholder="${type}">
+                        `;
+                    }
+
+                    fieldDiv.innerHTML = `
+                        <span class="text-[10px] text-gray-500 font-mono">${field} (${type})</span>
+                        ${inputMarkup}
+                    `;
+                    bodyForm.appendChild(fieldDiv);
+                });
+                container.appendChild(bodyForm);
+            }
+
+            // 3. Query Params
+            if (route.query_params) {
+                const title = document.createElement("label");
+                title.className = "text-[11px] font-semibold text-gray-400 mt-2";
+                title.innerText = "Query parameters (e.g. Filters):";
+                container.appendChild(title);
+
+                Object.entries(route.query_params).forEach(([field, type]) => {
+                    const row = document.createElement("div");
+                    row.className = "flex flex-col gap-1";
+                    row.innerHTML = `
+                        <span class="text-[10px] text-gray-500 font-mono">${field} (Query filter)</span>
+                        <input type="text" data-type="query" data-name="${field}" class="sandbox-input w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white" placeholder="Filter value">
+                    `;
+                    container.appendChild(row);
+                });
+            }
+
+            if (!pathParams && !route.request_body && !route.query_params) {
+                container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">No request inputs required</p>`;
+            }
+        }
+
+        // Execute Sandbox Request against dynamic runtime
+        async function executeSandboxRequest() {
+            const selectEndpoint = document.getElementById("sandbox-endpoint");
+            const selectRole = document.getElementById("sandbox-role");
+            const consoleBox = document.getElementById("sandbox-response");
+            const statusBadge = document.getElementById("sandbox-status-badge");
+
+            const routeIdx = selectEndpoint.value;
+            if (routeIdx === "") return;
+
+            const route = activeCompiledRoutes[routeIdx];
+            const role = selectRole.value;
+
+            // Compile Inputs
+            let path = route.path;
+            const bodyData = {};
+            const queryParams = [];
+
+            document.querySelectorAll(".sandbox-input").forEach(input => {
+                const type = input.getAttribute("data-type");
+                const name = input.getAttribute("data-name");
+                const val = input.value;
+
+                if (type === "path") {
+                    path = path.replace(`{${name}}`, val);
+                } else if (type === "body") {
+                    if (val.trim() !== "") {
+                        // Cast types appropriately
+                        const schemaType = route.request_body[name].toLowerCase();
+                        if (schemaType === "int") {
+                            bodyData[name] = parseInt(val, 10);
+                        } else if (schemaType === "float") {
+                            bodyData[name] = parseFloat(val);
+                        } else if (schemaType === "bool") {
+                            bodyData[name] = val === "true";
+                        } else {
+                            bodyData[name] = val;
+                        }
+                    }
+                } else if (type === "query") {
+                    if (val.trim() !== "") {
+                        queryParams.push(`${name}=${encodeURIComponent(val)}`);
+                    }
+                }
+            });
+
+            // Build request URL
+            let url = `/compiled${path}`;
+            if (queryParams.length > 0) {
+                url += "?" + queryParams.join("&");
+            }
+
+            consoleBox.innerText = "Executing request...";
+            statusBadge.className = "px-2 py-0.5 rounded text-[10px] bg-gray-800 text-gray-400";
+            statusBadge.innerText = "Status: sending...";
+
+            try {
+                const options = {
+                    method: route.method.toUpperCase(),
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-User-Role": role
+                    }
+                };
+
+                if (route.method.toUpperCase() !== "GET" && route.method.toUpperCase() !== "DELETE") {
+                    options.body = JSON.stringify(bodyData);
+                }
+
+                const response = await fetch(url, options);
+                const data = await response.json();
+
+                statusBadge.innerText = `Status: ${response.status} ${response.statusText}`;
+                if (response.ok) {
+                    statusBadge.className = "px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-900";
+                } else {
+                    statusBadge.className = "px-2 py-0.5 rounded text-[10px] bg-rose-950 text-rose-400 border border-rose-900";
+                }
+
+                consoleBox.innerText = JSON.stringify(data, null, 2);
+
+            } catch (err) {
+                statusBadge.innerText = "Status: ERROR";
+                statusBadge.className = "px-2 py-0.5 rounded text-[10px] bg-rose-950 text-rose-400 border border-rose-900";
+                consoleBox.innerText = "Request Failed: " + err.message;
+            }
+        }
+
+        // Copy Code blocks
+        function copyToClipboard(elementId) {
+            const code = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                alert("JSON copied to clipboard!");
+            }).catch(err => {
+                alert("Failed to copy text: " + err);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+{
+  "total_runs": 20,
+  "success_rate_percent": 100.0,
+  "avg_latency_seconds": 0.054816603660583496,
+  "initial_validation_failure_rate_percent": 0.0,
+  "total_repair_attempts": 0,
+  "results": [
+    {
+      "index": 1,
+      "prompt_type": "product",
+      "prompt": "Build a CRM with login, contacts, dashboard, role-based access, and payments.",
+      "latency_seconds": 0.039366722106933594,
+      "stage_latencies": {
+        "intent_extraction": 0.0009267330169677734,
+        "architect": 0.0010929107666015625,
+        "schema_generation": 0.0007655620574951172,
+        "validation": 0.001001596450805664,
+        "db_runtime": 0.035569190979003906
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 2,
+      "prompt_type": "product",
+      "prompt": "Build a School Management application with student enrolment, academic grade books, teacher roles, and attendance logs.",
+      "latency_seconds": 0.07088685035705566,
+      "stage_latencies": {
+        "intent_extraction": 8.034706115722656e-05,
+        "architect": 9.679794311523438e-05,
+        "schema_generation": 0.00022125244140625,
+        "validation": 0.00024056434631347656,
+        "db_runtime": 0.07024216651916504
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 3,
+      "prompt_type": "product",
+      "prompt": "Build an E-Commerce portal with product listings, user checkout carts, inventory status, and order billing logs.",
+      "latency_seconds": 0.06215167045593262,
+      "stage_latencies": {
+        "intent_extraction": 6.008148193359375e-05,
+        "architect": 6.532669067382812e-05,
+        "schema_generation": 0.00013685226440429688,
+        "validation": 0.00013589859008789062,
+        "db_runtime": 0.06174135208129883
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 4,
+      "prompt_type": "product",
+      "prompt": "Build a Kanban Task Board with project listings, task states (todo, in_progress, done), and user assignments.",
+      "latency_seconds": 0.056916236877441406,
+      "stage_latencies": {
+        "intent_extraction": 0.00023508071899414062,
+        "architect": 0.00017333030700683594,
+        "schema_generation": 0.0007760524749755859,
+        "validation": 0.00036072731018066406,
+        "db_runtime": 0.055362701416015625
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 5,
+      "prompt_type": "product",
+      "prompt": "Build a Hotel Booking app with room directories, customer reservations, and guest checkout billing logs.",
+      "latency_seconds": 0.048825979232788086,
+      "stage_latencies": {
+        "intent_extraction": 7.43865966796875e-05,
+        "architect": 0.00011086463928222656,
+        "schema_generation": 0.00015306472778320312,
+        "validation": 5.5789947509765625e-05,
+        "db_runtime": 0.04842877388000488
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 6,
+      "prompt_type": "product",
+      "prompt": "Build a Fitness Tracker app with exercises, workout logs, trainer assignments, and progress analytics.",
+      "latency_seconds": 0.04515790939331055,
+      "stage_latencies": {
+        "intent_extraction": 8.869171142578125e-05,
+        "architect": 7.987022399902344e-05,
+        "schema_generation": 0.00014829635620117188,
+        "validation": 4.982948303222656e-05,
+        "db_runtime": 0.04478716850280762
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 7,
+      "prompt_type": "product",
+      "prompt": "Build a Library Catalog system with book inventory, member cards, borrowing history, and due date alerts.",
+      "latency_seconds": 0.04927992820739746,
+      "stage_latencies": {
+        "intent_extraction": 6.246566772460938e-05,
+        "architect": 6.747245788574219e-05,
+        "schema_generation": 0.00014638900756835938,
+        "validation": 5.4836273193359375e-05,
+        "db_runtime": 0.04894566535949707
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 8,
+      "prompt_type": "product",
+      "prompt": "Build a Restaurant POS system with dining table layouts, menu items, table order logs, and receipt billings.",
+      "latency_seconds": 0.05054187774658203,
+      "stage_latencies": {
+        "intent_extraction": 6.866455078125e-05,
+        "architect": 7.605552673339844e-05,
+        "schema_generation": 0.00014257431030273438,
+        "validation": 6.842613220214844e-05,
+        "db_runtime": 0.05018281936645508
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 9,
+      "prompt_type": "product",
+      "prompt": "Build a Blogging Platform with articles, tags, comment threads, and admin moderator controls.",
+      "latency_seconds": 0.046166419982910156,
+      "stage_latencies": {
+        "intent_extraction": 6.4849853515625e-05,
+        "architect": 6.628036499023438e-05,
+        "schema_generation": 0.00013184547424316406,
+        "validation": 5.173683166503906e-05,
+        "db_runtime": 0.04584836959838867
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 10,
+      "prompt_type": "product",
+      "prompt": "Build a Ticket Booking portal with concert listings, seat maps, customer reservations, and ticketing invoice rules.",
+      "latency_seconds": 0.042610883712768555,
+      "stage_latencies": {
+        "intent_extraction": 6.794929504394531e-05,
+        "architect": 8.940696716308594e-05,
+        "schema_generation": 0.00019168853759765625,
+        "validation": 8.034706115722656e-05,
+        "db_runtime": 0.04217696189880371
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 11,
+      "prompt_type": "edge_case",
+      "prompt": "Build an app",
+      "latency_seconds": 0.0474550724029541,
+      "stage_latencies": {
+        "intent_extraction": 6.270408630371094e-05,
+        "architect": 7.724761962890625e-05,
+        "schema_generation": 0.00013375282287597656,
+        "validation": 5.1021575927734375e-05,
+        "db_runtime": 0.047127723693847656
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 12,
+      "prompt_type": "edge_case",
+      "prompt": "A database app with users and items",
+      "latency_seconds": 0.04493403434753418,
+      "stage_latencies": {
+        "intent_extraction": 6.175041198730469e-05,
+        "architect": 7.891654968261719e-05,
+        "schema_generation": 0.0001304149627685547,
+        "validation": 5.125999450683594e-05,
+        "db_runtime": 0.04460906982421875
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 13,
+      "prompt_type": "edge_case",
+      "prompt": "Create a billing database where only users who are logged out can view invoices.",
+      "latency_seconds": 0.04779362678527832,
+      "stage_latencies": {
+        "intent_extraction": 6.723403930664062e-05,
+        "architect": 6.794929504394531e-05,
+        "schema_generation": 0.00012373924255371094,
+        "validation": 4.9591064453125e-05,
+        "db_runtime": 0.04748249053955078
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 14,
+      "prompt_type": "edge_case",
+      "prompt": "Build a blog where comments can be deleted by anybody but also comments are private to the writer.",
+      "latency_seconds": 0.04609823226928711,
+      "stage_latencies": {
+        "intent_extraction": 0.00014638900756835938,
+        "architect": 0.00020265579223632812,
+        "schema_generation": 0.00028634071350097656,
+        "validation": 9.202957153320312e-05,
+        "db_runtime": 0.04536581039428711
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 15,
+      "prompt_type": "edge_case",
+      "prompt": "Build a school portal but don't include any teachers.",
+      "latency_seconds": 0.06140255928039551,
+      "stage_latencies": {
+        "intent_extraction": 7.796287536621094e-05,
+        "architect": 8.96453857421875e-05,
+        "schema_generation": 0.00023221969604492188,
+        "validation": 9.489059448242188e-05,
+        "db_runtime": 0.06090354919433594
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 16,
+      "prompt_type": "edge_case",
+      "prompt": "E-commerce shop with checkouts, but without products or catalog.",
+      "latency_seconds": 0.061238765716552734,
+      "stage_latencies": {
+        "intent_extraction": 8.845329284667969e-05,
+        "architect": 9.369850158691406e-05,
+        "schema_generation": 0.0002033710479736328,
+        "validation": 7.534027099609375e-05,
+        "db_runtime": 0.060773372650146484
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 17,
+      "prompt_type": "edge_case",
+      "prompt": "Build a task tracker where only admin can view tasks but managers can edit them.",
+      "latency_seconds": 0.0955815315246582,
+      "stage_latencies": {
+        "intent_extraction": 7.295608520507812e-05,
+        "architect": 0.00010538101196289062,
+        "schema_generation": 0.00022125244140625,
+        "validation": 6.270408630371094e-05,
+        "db_runtime": 0.09511470794677734
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 18,
+      "prompt_type": "edge_case",
+      "prompt": "A CRM where payments don't belong to any user or contact.",
+      "latency_seconds": 0.052968740463256836,
+      "stage_latencies": {
+        "intent_extraction": 8.940696716308594e-05,
+        "architect": 0.00010251998901367188,
+        "schema_generation": 0.00021123886108398438,
+        "validation": 0.00010085105895996094,
+        "db_runtime": 0.052459001541137695
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 19,
+      "prompt_type": "edge_case",
+      "prompt": "Application that handles user portfolios but SQLite database is disabled.",
+      "latency_seconds": 0.06775951385498047,
+      "stage_latencies": {
+        "intent_extraction": 0.0001544952392578125,
+        "architect": 0.00015354156494140625,
+        "schema_generation": 0.00023984909057617188,
+        "validation": 0.00010251998901367188,
+        "db_runtime": 0.06710457801818848
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    },
+    {
+      "index": 20,
+      "prompt_type": "edge_case",
+      "prompt": "Build a messaging app where messages have no receiver and no sender.",
+      "latency_seconds": 0.059195518493652344,
+      "stage_latencies": {
+        "intent_extraction": 9.393692016601562e-05,
+        "architect": 0.00011229515075683594,
+        "schema_generation": 0.00019216537475585938,
+        "validation": 6.29425048828125e-05,
+        "db_runtime": 0.0587306022644043
+      },
+      "initial_valid": true,
+      "final_valid": true,
+      "repairs_run": 0,
+      "db_initialized": true,
+      "success": true,
+      "error": null
+    }
+  ]
+}
